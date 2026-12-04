@@ -28,9 +28,12 @@ button.fs{background:#3b3b7a;color:#fff;border:2px solid #ffd84d;border-radius:1
 #ftxt{max-width:46rem;text-align:left;font-size:1.05rem;line-height:1.55}
 #ftxt p{margin:0 0 12px}
 #car,#hom{display:flex;flex-direction:column;align-items:center;gap:.7rem;width:100%}
-#cwrap{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%}
+#cwrap{display:flex;align-items:center;justify-content:center;width:100%;flex:1;min-height:0;box-sizing:border-box;padding:.4rem .4rem 4.4rem}
 #cwrap button{display:none!important}
-#cimg{height:max(18rem,calc(min(100vw,(100vh - 3.4rem)*2)*.5 - 5.5rem));max-width:92%;animation:kb 4.6s ease-out both;object-fit:contain;border-radius:12px;border:4px solid #ffd84d;background:#0003}
+#cimg{width:100%;height:100%;max-width:100%;animation:kb 4.6s ease-out both;object-fit:contain;border-radius:12px;border:4px solid #ffd84d;box-sizing:border-box;background:#0003}
+#car{position:fixed;inset:0;z-index:50;background:#1b1b3a;gap:0;justify-content:flex-start}
+#cdots{position:absolute;left:0;right:0;bottom:3.4rem;justify-content:center}
+#ccont{position:absolute;left:50%;bottom:.3rem;transform:translateX(-50%);margin:0}
 #cwrap button{background:#ffffff33;color:#fff;border:0;border-radius:50%;width:2.6rem;height:2.6rem;font-size:1.2rem;cursor:pointer;flex:none}
 #cdots{color:#ffd84d;display:flex;gap:.4rem;font-size:1.1rem}
 @keyframes kb{from{transform:scale(1.0);opacity:.2}12%{opacity:1}to{transform:scale(1.045)}}
@@ -308,15 +311,15 @@ hud(){return['⏱️ '+Math.ceil(tm/60)+'s','🍳 '+nd+'/9 ingredientes','🥯 '
 const gL=(()=>{const E=.326,BAR=8*E,NB=20,HY=380,LX=[393,500,607],LAB=['GRAVE ←','TAPA ↓','LEVE →'],LC=['#ef4444','#f59e0b','#3b82f6'];
 const PA=[[0,2,1,2,0,2,1,2],[0,-1,1,2,0,2,1,-1],[0,2,1,0,0,2,1,2],[0,2,-1,2,0,1,1,2]],ORD=[0,0,1,0,2,0,1,3,0,0,1,0,2,0,1,3,0,2,1,3];
 const AUD=['Kamila','Amanda','Leonardo','Biel','Dudu'];
-let notes,T,a0,last,meter,combo,hits,miss,tot,cheerCd,cheerT,fb,nb,score,ended,shake;
+let bus,notes,T,a0,last,meter,combo,hits,miss,tot,cheerCd,cheerT,fb,nb,score,ended,shake;
 const useAC=()=>!!(ac&&ac.createBufferSource);
 function noise(dur,type,fq,g,q){if(!useAC())return;try{if(!nb){nb=ac.createBuffer(1,ac.sampleRate*.4,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),e=ac.createGain();s.buffer=nb;f.type=type;f.frequency.value=fq;if(q)f.Q.value=q;const t0=ac.currentTime;e.gain.setValueAtTime(g,t0);e.gain.exponentialRampToValueAtTime(.001,t0+dur);s.connect(f);f.connect(e);e.connect(ac.destination);s.start(t0);s.stop(t0+dur+.05)}catch(x){}}
 function thump(){if(!useAC())return;try{const o=ac.createOscillator(),e=ac.createGain(),t0=ac.currentTime;o.type='sine';o.frequency.setValueAtTime(130,t0);o.frequency.exponentialRampToValueAtTime(55,t0+.18);e.gain.setValueAtTime(.9,t0);e.gain.exponentialRampToValueAtTime(.001,t0+.28);o.connect(e);e.connect(ac.destination);o.start(t0);o.stop(t0+.3)}catch(x){}}
 function cajon(l){if(l===0){thump();noise(.12,'lowpass',260,.5)}else if(l===1){noise(.09,'bandpass',2600,.9,1.2)}else noise(.1,'bandpass',1100,.45,.9)}
-function backing(){if(!useAC())return;try{const base=a0;for(let k=0;k<(NB+1)*8;k++){const t0=base+k*E;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),e=ac.createGain();if(!nb){nb=ac.createBuffer(1,ac.sampleRate*.4,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
-  s.buffer=nb;f.type='highpass';f.frequency.value=6500;e.gain.setValueAtTime(k%2?.07:.13,t0);e.gain.exponentialRampToValueAtTime(.001,t0+.07);s.connect(f);f.connect(e);e.connect(ac.destination);s.start(t0);s.stop(t0+.1);
-  if(k%4===0){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=k%8===0?82.4:98;g.gain.setValueAtTime(.0001,t0);g.gain.linearRampToValueAtTime(.35,t0+.02);g.gain.exponentialRampToValueAtTime(.001,t0+.5);o.connect(g);g.connect(ac.destination);o.start(t0);o.stop(t0+.55)}}}catch(x){}}
+function backing(){if(!useAC())return;try{const base=a0;if(bus){try{bus.disconnect()}catch(x){}}bus=ac.createGain();bus.connect(ac.destination);for(let k=0;k<(NB+1)*8;k++){const t0=base+k*E;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),e=ac.createGain();if(!nb){nb=ac.createBuffer(1,ac.sampleRate*.4,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  s.buffer=nb;f.type='highpass';f.frequency.value=6500;e.gain.setValueAtTime(k%2?.07:.13,t0);e.gain.exponentialRampToValueAtTime(.001,t0+.07);s.connect(f);f.connect(e);e.connect(bus);s.start(t0);s.stop(t0+.1);
+  if(k%4===0){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=k%8===0?82.4:98;g.gain.setValueAtTime(.0001,t0);g.gain.linearRampToValueAtTime(.35,t0+.02);g.gain.exponentialRampToValueAtTime(.001,t0+.5);o.connect(g);g.connect(bus);o.start(t0);o.stop(t0+.55)}}}catch(x){}}
 const clo=()=>{const b=T/BAR-1;let c=Math.max(0,Math.min(1,(b-2)/4));if(cheerT>0)c=Math.min(c,.18);if(!useAC())c=Math.min(c,.5);return c};
 function hit(l){if(ended)return;cajon(l);let best=null;for(const n of notes)if(!n.done&&n.l===l&&Math.abs(n.t-T)<.16&&(!best||Math.abs(n.t-T)<Math.abs(best.t-T)))best=n;
  if(best){best.done=1;hits++;combo++;const d=Math.abs(best.t-T);score+=d<.07?100:60;fb={t:d<.07?'PERFEITO!':'BOM!',c:d<.07?'#22c55e':'#facc15',f:30};meter=Math.min(100,meter+2)}else{meter-=2;combo=0;fb={t:'fora do ritmo',c:'#94a3b8',f:25}}}
@@ -357,7 +360,7 @@ draw(){const c=clo();ctx.fillStyle='#1b1030';ctx.fillRect(0,0,1000,500);
  ctx.fillStyle='#0008';ctx.fillRect(340,470,320,16);ctx.fillStyle=meter>50?'#22c55e':meter>25?'#f59e0b':'#ef4444';ctx.fillRect(340,470,320*Math.max(0,meter)/100,16);ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.fillText('😴 sono: '+Math.round(Math.max(0,meter))+'%',346,483);
  if(cheerCd<=0){ctx.fillStyle='#ffd84d';ctx.font='bold 14px sans-serif';ctx.fillText('📣 E/Espaço: galera!',720,470)}
  const prog=Math.min(1,T/((NB+1)*BAR));ctx.fillStyle='#0006';ctx.fillRect(340,8,320,8);ctx.fillStyle='#ffd84d';ctx.fillRect(340,8,320*prog,8)},
-stats(){return{hits,tot,miss,score}},
+stop(){try{if(bus){bus.disconnect();bus=null}}catch(x){}},stats(){return{hits,tot,miss,score}},
 peek(){return{notes,get T(){return T},get meter(){return meter},hit,BAR,E}},
 hud(){return['😴 sono '+Math.round(Math.max(0,meter))+'%','🎯 '+hits+'/'+tot+' notas','🔥 combo '+combo+(cheerCd<=0?' · 📣 pronto':'')]}}})();
 
@@ -454,9 +457,9 @@ const GAMES=[
 {t:'🚌 Fase X: Puica e o Ônibus do Retiro',cur:gB,intro:'<b>Dirija o ônibus!</b> O Puica dirigiu o ônibus que levou os meninos para o nosso retiro. Segure <b>➡️ (ou D)</b> para acelerar e <b>⬅️ (ou A)</b> para frear (parado, dá ré). Pare <b>devagar</b> em cada ponto, dentro da faixa amarela, para o menino embarcar. Passe devagar nas lombadas ⚠️ e cuidado com a vaca na pista 🐄! Se a alegria dos passageiros zerar, eles passam mal. Busque os 7 meninos e chegue ao retiro a tempo!',tip:'Segure o dedo na metade direita da tela para acelerar e na esquerda para frear.',win:'O Puica levou todos os meninos ao retiro com segurança! 🚌🏕️ Valeu, Puica!'},
 {t:'🪘 Fase 7: Leo e o Cajón',cur:gL,tip:'Toque nos 3 lados da tela (esquerda, meio, direita) no ritmo, e use o botão 📣 para a galera.',act:'📣 GALERA!',intro:'<b>Ritmo!</b> O Leo toca cajón até de olho fechado quando está com sono. Aperte <b>⬅️ (grave)</b>, <b>⬇️ (tapa)</b> e <b>➡️ (leve)</b> quando a batida chegar na linha (ou A, S, D, ou toque nos 3 lados da tela). Com o tempo as <b>pálpebras vão fechando</b> e as notas somem: toque de ouvido, o ritmo se repete! Aperte <b>E ou Espaço 📣</b> para a galera gritar "Acorda, Leo!": o sono diminui e ele abre os olhos por uns segundos. Se o sono vencer, o Leo dorme em cima do cajón. <i>(Use fone ou volume alto: o ritmo é pelo som!)</i>',win:()=>{const s=gL.stats(),p=Math.round(100*s.hits/s.tot);return 'Show completo! 🪘 Leo acertou '+p+'% das batidas ('+s.hits+' de '+s.tot+') '+(p>=90?'⭐⭐⭐ Mestre do cajón!':p>=70?'⭐⭐ Mandou bem!':'⭐ Valeu pela coragem, com sono e tudo!')+' A Kamila ficou orgulhosa. 👏'}},
 {t:'🏴‍☠️ Fase 8: O Tesouro',cur:g4,tip:'Toque nos quadrados para cavar.',intro:'<b>Mapa do tesouro!</b> Toque nos quadrados para cavar. Você tem só 11 pás. Cada buraco mostra se está frio ou quente em relação ao tesouro, e cada amigo que aparecer também dá essa dica. Cuidado com os carneiros 🐑 atrás da farofa: eles gastam 2 pás! Ache o tesouro!',win:''}];
-function showIntro(i){gi=i;cur=GAMES[i].cur;state='menu';['menu','end'].forEach(x=>$(x).classList.add('hide'));$('intro').classList.remove('hide');$('it').textContent=GAMES[i].t;const co=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches),G=GAMES[i];$('ip').innerHTML=G.intro+(co&&G.tip?'<br><br>📱 <b>No celular:</b> '+G.tip+' <i>(Deixe o celular deitado.)</i>':'');$('ba').textContent=G.act||'AÇÃO';$('pad').classList.toggle('hide',!G.act);$('play').focus()}
-function begin(){$('intro').classList.add('hide');$('end').classList.add('hide');toast=null;flashA=0;cur.init();state='play'}
-function finish(win,txt){state='end';$('end').classList.remove('hide');const last=gi===GAMES.length-1;
+function showIntro(i){gL.stop();gi=i;cur=GAMES[i].cur;state='menu';['menu','end'].forEach(x=>$(x).classList.add('hide'));$('intro').classList.remove('hide');$('it').textContent=GAMES[i].t;const co=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches),G=GAMES[i];$('ip').innerHTML=G.intro+(co&&G.tip?'<br><br>📱 <b>No celular:</b> '+G.tip+' <i>(Deixe o celular deitado.)</i>':'');$('ba').textContent=G.act||'AÇÃO';$('pad').classList.toggle('hide',!G.act);$('play').focus()}
+function begin(){gL.stop();$('intro').classList.add('hide');$('end').classList.add('hide');toast=null;flashA=0;cur.init();state='play'}
+function finish(win,txt){gL.stop();state='end';$('end').classList.remove('hide');const last=gi===GAMES.length-1;
  $('et').textContent=win?(last?'O TESOURO É... 🎁':'Fase '+(gi+1)+' completa! 🎉'):'Ih, deu ruim! 😅';
  if(win&&last){$('end').classList.add('hide');$('final').classList.remove('hide');startCarousel();startSong();return}
  $('em').innerHTML=win?(last?'Vocês! 💛 Vocês são o nosso maior tesouro. Obrigado por abrirem a casa e o coração para todos nós. (Aqui entra a homenagem de vocês!)':(typeof GAMES[gi].win==='function'?GAMES[gi].win():GAMES[gi].win)):(txt||'Tente de novo!');
@@ -469,9 +472,9 @@ function loop(){t++;if(state==='play'){cur.upd();const h=cur.hud();$('h1').textC
 GAMES.forEach((g,i)=>{g.t=g.t.replace(/Fase \w+/,'Fase '+(i+1))});
 GAMES.forEach((g,i)=>{const b=document.createElement('button');b.className='fs';b.textContent=g.t;b.onclick=()=>showIntro(i);$('fl').appendChild(b);$('fl').appendChild(document.createElement('br'))});
 $('mb').onclick=()=>musOn?stopSong():startSong();$('vb').onclick=()=>spk?stopSpeech():readHom();$('ccont').onclick=goHom;
-$('fmenu').onclick=()=>{stopSong();stopSpeech();clearTimeout(cTimer);$('final').classList.add('hide');state='menu';$('menu').classList.remove('hide')};
+$('fmenu').onclick=()=>{gL.stop();stopSong();stopSpeech();clearTimeout(cTimer);$('final').classList.add('hide');state='menu';$('menu').classList.remove('hide')};
 $('play').onclick=begin;$('again').onclick=begin;$('next').onclick=()=>showIntro(gi+1);
-$('tomenu').onclick=()=>{state='menu';$('end').classList.add('hide');$('menu').classList.remove('hide')};
+$('tomenu').onclick=()=>{gL.stop();state='menu';$('end').classList.add('hide');$('menu').classList.remove('hide')};
 const kk=e=>e.key.length>1?e.key:e.key.toLowerCase();
 addEventListener('keydown',e=>{const k=kk(e);if(!keys[k])press[k]=1;keys[k]=1;if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault()});
 addEventListener('keyup',e=>{keys[kk(e)]=0});
